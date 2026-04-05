@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Track Print | تصميم احترافي ثلاثي الأبعاد</title>
+    <meta name="description" content="نطبع أحلامك منذ 2020 - Track Print">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Canvas 3D Background */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        /* Overlay for better readability */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.75) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Content */
+        .content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+
+        /* Glassmorphism Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            flex-wrap: wrap;
+            background: rgba(10, 10, 10, 0.6);
+            backdrop-filter: blur(15px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 68, 0, 0.3);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff, #ff6600, #ff4400);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 2px;
+        }
+
+        nav a {
+            color: #fff;
+            margin: 0 18px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: #ff6600;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #ff6600;
+            transition: 0.3s;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .admin-btn {
+            background: linear-gradient(135deg, #ff4400, #ff6600);
+            padding: 8px 22px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            border: none;
+            color: white;
+            transition: 0.3s;
+            box-shadow: 0 0 10px rgba(255,68,0,0.3);
+        }
+
+        .admin-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255,68,0,0.6);
+        }
+
+        .admin-btn.logged {
+            background: linear-gradient(135deg, #00aa55, #00cc66);
+        }
+
+        .lang-switch {
+            background: rgba(34, 34, 34, 0.8);
+            padding: 8px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            border: 1px solid #ff6600;
+            margin-right: 10px;
+            transition: 0.3s;
+        }
+
+        .lang-switch:hover {
+            background: #ff6600;
+            color: #000;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 100px 0;
+        }
+
+        .hero-content h1 {
+            font-size: 5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-shadow: 0 0 30px rgba(255,68,0,0.5);
+        }
+
+        .hero-content h1 span {
+            background: linear-gradient(135deg, #ff4400, #ffaa00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero-content p {
+            font-size: 1.3rem;
+            color: #ddd;
+            margin-bottom: 30px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff4400, #ff6600);
+            padding: 14px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-block;
+            text-decoration: none;
+            color: white;
+            border: none;
+            transition: 0.3s;
+            box-shadow: 0 0 15px rgba(255,68,0,0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(255,68,0,0.8);
+        }
+
+        /* Sections */
+        section {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 50px;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title:after {
+            content: '';
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #ff4400, #ffaa00);
+            display: block;
+            margin: 20px auto 0;
+            border-radius: 4px;
+        }
+
+        /* Glass Cards */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 35px;
+        }
+
+        .product-card {
+            background: rgba(20, 20, 30, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 30px;
+            padding: 25px;
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            border: 1px solid rgba(255, 102, 0, 0.2);
+            text-align: center;
+        }
+
+        .product-card:hover {
+            transform: translateY(-15px);
+            border-color: #ff6600;
+            box-shadow: 0 25px 40px -15px rgba(255,68,0,0.4);
+            background: rgba(20, 20, 30, 0.8);
+        }
+
+        .product-card img {
+            width: 100%;
+            border-radius: 25px;
+            height: 260px;
+            object-fit: cover;
+            transition: 0.3s;
+        }
+
+        .product-card:hover img {
+            transform: scale(1.02);
+        }
+
+        .product-card h3 {
+            font-size: 1.6rem;
+            margin: 18px 0 8px;
+        }
+
+        .price {
+            background: linear-gradient(135deg, #ff4400, #ff6600);
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        /* Values Section */
+        .values-grid {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .value-item {
+            text-align: center;
+            padding: 30px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 30px;
+            min-width: 180px;
+            transition: 0.3s;
+        }
+
+        .value-item:hover {
+            background: rgba(255,68,0,0.15);
+            transform: translateY(-5px);
+        }
+
+        .value-item i {
+            font-size: 3rem;
+            color: #ff6600;
+            margin-bottom: 15px;
+        }
+
+        /* Steps */
+        .steps {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .step {
+            text-align: center;
+            flex: 1;
+            min-width: 200px;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(8px);
+            padding: 30px 20px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,102,0,0.3);
+            transition: 0.3s;
+        }
+
+        .step:hover {
+            border-color: #ff6600;
+            transform: translateY(-5px);
+        }
+
+        .step .step-number {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #ff4400, #ff6600);
+            width: 70px;
+            height: 70px;
+            line-height: 70px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            font-weight: bold;
+        }
+
+        /* Testimonials */
+        .testimonials-slider {
+            display: flex;
+            gap: 25px;
+            overflow-x: auto;
+            padding: 20px 5px;
+        }
+
+        .testimonial {
+            min-width: 320px;
+            background: rgba(20,20,30,0.7);
+            backdrop-filter: blur(10px);
+            padding: 25px;
+            border-radius: 30px;
+            border-right: 4px solid #ff6600;
+        }
+
+        /* Contact Form */
+        .contact-form {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .contact-form input, .contact-form textarea {
+            background: rgba(30,30,40,0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,102,0,0.3);
+            padding: 15px 20px;
+            border-radius: 30px;
+            color: white;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        .contact-form input:focus, .contact-form textarea:focus {
+            outline: none;
+            border-color: #ff6600;
+            box-shadow: 0 0 10px rgba(255,102,0,0.3);
+        }
+
+        /* Floating Buttons */
+        .whatsapp-btn, .instagram-btn {
+            position: fixed;
+            right: 25px;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            text-decoration: none;
+            z-index: 99;
+            transition: 0.3s;
+        }
+
+        .whatsapp-btn { background: #25D366; bottom: 25px; }
+        .instagram-btn { background: linear-gradient(45deg, #f09433, #d62976, #962fbf); bottom: 95px; }
+
+        .whatsapp-btn:hover, .instagram-btn:hover {
+            transform: scale(1.1);
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255,102,0,0.2);
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 30px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid #ff6600;
+        }
+
+        .modal-content input, .modal-content textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 20px;
+            color: white;
+        }
+
+        .image-preview {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin: 10px auto;
+            display: block;
+        }
+
+        @media (max-width: 800px) {
+            .hero-content h1 { font-size: 2.8rem; }
+            header { flex-direction: column; gap: 15px; }
+            nav a { margin: 0 12px; font-size: 0.9rem; }
+            .section-title { font-size: 2rem; }
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+    <div class="overlay"></div>
+
+    <div class="content">
+        <header>
+            <div class="logo">TRACK <span style="color:#ff6600">PRINT</span></div>
+            <nav>
+                <a href="#home">الرئيسية</a>
+                <a href="#about">من نحن</a>
+                <a href="#products">المنتجات</a>
+                <a href="#how">كيف تطلب</a>
+                <a href="#contact">تواصل</a>
+            </nav>
+            <div>
+                <button class="lang-switch" id="langToggle">🇸🇦 EN</button>
+                <button class="admin-btn" id="adminLoginBtn">👑 دخول الأدمن</button>
+            </div>
+        </header>
+
+        <main>
+            <section id="home" class="hero">
+                <div class="hero-content">
+                    <h1 id="heroTitle">اطبع <span>فكرتك</span></h1>
+                    <p id="heroDesc">نطبع أحلامك منذ 2020 بجودة احترافية وتصاميم ثلاثية الأبعاد</p>
+                    <a href="#contact" class="btn-primary">اطلب الآن</a>
+                </div>
+            </section>
+
+            <section id="about" class="container">
+                <h2 class="section-title">من نحن</h2>
+                <div style="text-align:center; max-width:800px; margin:0 auto">
+                    <p style="font-size:1.2rem; line-height:1.8">نطبع أحلامك منذ 2020. نحول أفكارك إلى تصاميم مطبوعة بجودة عالية بأحدث التقنيات ثلاثية الأبعاد.</p>
+                </div>
+                <div class="values-grid">
+                    <div class="value-item"><i class="fas fa-gem"></i><h3>جودة فائقة</h3><p>أفضل خامات الطباعة</p></div>
+                    <div class="value-item"><i class="fas fa-bolt"></i><h3>سرعة تنفيذ</h3><p>توصيل سريع</p></div>
+                    <div class="value-item"><i class="fas fa-palette"></i><h3>تصاميم إبداعية</h3><p>فريق محترف</p></div>
+                </div>
+            </section>
+
+            <section id="products" class="container">
+                <h2 class="section-title">منتجاتنا</h2>
+                <div class="products-grid" id="productsGrid"></div>
+            </section>
+
+            <section id="how" class="container">
+                <h2 class="section-title">كيف تطلب</h2>
+                <div class="steps">
+                    <div class="step"><div class="step-number">1</div><h3>اختر المنتج</h3><p>اختر التيشيرت أو الهودي المناسب</p></div>
+                    <div class="step"><div class="step-number">2</div><h3>أرسل التصميم</h3><p>ارسل فكرتك عبر واتساب</p></div>
+                    <div class="step"><div class="step-number">3</div><h3>نطبع ونوصل</h3><p>الطباعة والتوصيل لباب بيتك</p></div>
+                </div>
+            </section>
+
+            <section class="container">
+                <h2 class="section-title">آراء عملائنا</h2>
+                <div class="testimonials-slider">
+                    <div class="testimonial"><i class="fas fa-star" style="color:#ffaa00"></i><i class="fas fa-star" style="color:#ffaa00"></i><i class="fas fa-star" style="color:#ffaa00"></i><i class="fas fa-star" style="color:#ffaa00"></i><i class="fas fa-star" style="color:#ffaa00"></i><p style="margin:15px 0">“جودة خرافية والشحن سريع، أنصح وبشدة”</p><h4>- أحمد</h4></div>
+                    <div class="testimonial"><i class="fas fa-star" style="color:#ffaa00"></i><i class="fas fa-star" style="color:#ffaa00"></i><i class="fas fa-star" style="color:#ffaa00"></i><i class="fas fa-star" style="color:#ffaa00"></i><i class="fas fa-star" style="color:#ffaa00"></i><p style="margin:15px 0">“أفضل خدمة طباعة تعاملت معها”</p><h4>- سارة</h4></div>
+                    <div class="testimonial"><i class="fas fa-star" style="color:#ffaa00"></i><i class="fas fa-star" style="color:#ffaa00"></i><i class="fas fa-star" style="color:#ffaa00"></i><i class="fas fa-star" style="color:#ffaa00"></i><i class="fas fa-star" style="color:#ffaa00"></i><p style="margin:15px 0">“التصاميم رهيبة والتأثير ثلاثي الأبعاد حلو”</p><h4>- فيصل</h4></div>
+                </div>
+            </section>
+
+            <section id="contact" class="container">
+                <h2 class="section-title">تواصل معنا</h2>
+                <form class="contact-form" id="contactForm">
+                    <input type="text" placeholder="الاسم كاملاً" required>
+                    <input type="tel" placeholder="رقم الهاتف" required>
+                    <textarea rows="4" placeholder="رسالتك أو فكرة التصميم..."></textarea>
+                    <button type="submit" class="btn-primary">إرسال الطلب</button>
+                </form>
+            </section>
+        </main>
+
+        <a href="https://wa.me/201028610145" class="whatsapp-btn" target="_blank"><i class="fab fa-whatsapp"></i></a>
+        <a href="https://www.instagram.com/track_print" class="instagram-btn" target="_blank"><i class="fab fa-instagram"></i></a>
+
+        <footer>
+            <p>© 2025 Track Print - نطبع أحلامك منذ 2020</p>
+        </footer>
+    </div>
+
+    <!-- Modals (same as before) -->
+    <div id="editModal" class="modal"><div class="modal-content"><span class="close-modal" onclick="closeEditModal()" style="float:left; cursor:pointer; font-size:1.5rem">&times;</span><h3>✏️ تعديل المنتج</h3><input type="text" id="editName" placeholder="اسم المنتج"><textarea id="editDesc" placeholder="وصف المنتج"></textarea><input type="text" id="editPrice" placeholder="السعر"><input type="file" id="editImageFile" accept="image/*"><img id="editImagePreview" class="image-preview" style="display:none"><button onclick="saveProductEdit()">💾 حفظ</button></div></div>
+    <div id="addModal" class="modal"><div class="modal-content"><span class="close-modal" onclick="closeAddModal()" style="float:left; cursor:pointer; font-size:1.5rem">&times;</span><h3>➕ إضافة منتج</h3><input type="text" id="addName" placeholder="اسم المنتج"><textarea id="addDesc" placeholder="وصف المنتج"></textarea><input type="text" id="addPrice" placeholder="السعر"><input type="file" id="addImageFile" accept="image/*"><img id="addImagePreview" class="image-preview" style="display:none"><button onclick="addNewProduct()">✅ إضافة</button></div></div>
+    <div id="credModal" class="modal"><div class="modal-content"><span class="close-modal" onclick="closeCredModal()" style="float:left; cursor:pointer; font-size:1.5rem">&times;</span><h3>🔐 تغيير بيانات الدخول</h3><input type="text" id="newUsername" placeholder="اسم المستخدم الجديد"><input type="password" id="newPassword" placeholder="كلمة السر الجديدة"><input type="password" id="confirmPassword" placeholder="تأكيد كلمة السر"><button onclick="changeCredentials()">💾 حفظ</button></div></div>
+    <div id="loginModal" class="modal"><div class="modal-content"><h3>🔐 دخول الأدمن</h3><input type="text" id="adminUser" placeholder="اسم المستخدم"><input type="password" id="adminPass" placeholder="كلمة السر"><button onclick="checkAdminLogin()">دخول</button></div></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // ========== Three.js with Floating 3D Text "TRACK PRINT" ==========
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = null;
+        scene.fog = new THREE.FogExp2(0x000000, 0.008);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 2, 12);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        // Floating Particles
+        const particleCount = 2000;
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesPositions = new Float32Array(particleCount * 3);
+        for (let i = 0; i < particleCount; i++) {
+            particlesPositions[i*3] = (Math.random() - 0.5) * 60;
+            particlesPositions[i*3+1] = (Math.random() - 0.5) * 40;
+            particlesPositions[i*3+2] = (Math.random() - 0.5) * 40 - 20;
+        }
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(particlesPositions, 3));
+        const particlesMaterial = new THREE.PointsMaterial({ color: 0xff6600, size: 0.08, transparent: true, opacity: 0.4 });
+        const particles = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particles);
+
+        // 3D Text "TRACK PRINT" floating
+        const canvasTexture = document.createElement('canvas');
+        const ctx = canvasTexture.getContext('2d');
+        canvasTexture.width = 1024;
+        canvasTexture.height = 512;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvasTexture.width, canvasTexture.height);
+        ctx.font = 'Bold 80px "Cairo"';
+        ctx.fillStyle = '#ff6600';
+        ctx.textAlign = 'center';
+        ctx.fillText('TRACK PRINT', canvasTexture.width/2, canvasTexture.height/2 - 30);
+        ctx.font = '40px "Cairo"';
+        ctx.fillStyle = '#ffaa00';
+        ctx.fillText('Print Your Idea', canvasTexture.width/2, canvasTexture.height/2 + 50);
+        
+        const textTexture = new THREE.CanvasTexture(canvasTexture);
+        const textMaterial = new THREE.MeshStandardMaterial({ map: textTexture, transparent: true, side: THREE.DoubleSide });
+        const textPlane = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), textMaterial);
+        textPlane.position.set(0, 0, -3);
+        scene.add(textPlane);
+
+        // Floating rings
+        const ringGeometry = new THREE.TorusGeometry(2.2, 0.05, 64, 300);
+        const ringMaterial = new THREE.MeshStandardMaterial({ color: 0xff4400, emissive: 0x331100 });
+        const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+        scene.add(ring);
+
+        const ring2Geometry = new THREE.TorusGeometry(2.8, 0.03, 64, 300);
+        const ring2Material = new THREE.MeshStandardMaterial({ color: 0xffaa00, emissive: 0x221100 });
+        const ring2 = new THREE.Mesh(ring2Geometry, ring2Material);
+        scene.add(ring2);
+
+        // Central glowing sphere
+        const coreGeometry = new THREE.SphereGeometry(0.4, 32, 32);
+        const coreMaterial = new THREE.MeshStandardMaterial({ color: 0xff4400, emissive: 0xff2200, emissiveIntensity: 0.8 });
+        const core = new THREE.Mesh(coreGeometry, coreMaterial);
+        scene.add(core);
+
+        // Lights
+        const ambientLight = new THREE.AmbientLight(0x222222);
+        scene.add(ambientLight);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+        dirLight.position.set(5, 10, 7);
+        scene.add(dirLight);
+        const backLight = new THREE.PointLight(0xff4400, 0.6);
+        backLight.position.set(0, 2, -5);
+        scene.add(backLight);
+        const fillLight = new THREE.PointLight(0x2266ff, 0.3);
+        fillLight.position.set(3, 1, 4);
+        scene.add(fillLight);
+
+        let time = 0;
+        let mouseX = 0, mouseY = 0;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+            mouseY = (event.clientY / window.innerHeight) * 2 - 1;
+        });
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+            time += 0.008;
+            
+            // Rotate rings
+            ring.rotation.x = Math.sin(time * 0.5) * 0.3;
+            ring.rotation.y = time * 0.3;
+            ring.rotation.z = time * 0.2;
+            
+            ring2.rotation.x = Math.cos(time * 0.4) * 0.2;
+            ring2.rotation.y = time * 0.5;
+            ring2.rotation.z = time * 0.15;
+            
+            // Floating text plane
+            textPlane.position.y = Math.sin(time * 1.2) * 0.1;
+            textPlane.rotation.z = Math.sin(time * 0.8) * 0.05;
+            
+            // Core pulse
+            const scale = 1 + Math.sin(time * 5) * 0.05;
+            core.scale.set(scale, scale, scale);
+            
+            // Particles rotation
+            particles.rotation.y = time * 0.05;
+            particles.rotation.x = mouseY * 0.2;
+            
+            // Camera follow mouse
+            camera.position.x += (mouseX * 1.5 - camera.position.x) * 0.03;
+            camera.position.y += (-mouseY * 1 - camera.position.y) * 0.03;
+            camera.lookAt(0, 0, 0);
+            
+            renderer.render(scene, camera);
+        }
+        
+        animate3D();
+        
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // ========== Admin & Products Logic (Same as before with localStorage) ==========
+        const defaultProducts = [
+            { id: 1, name: "تيشيرت أسود", desc: "خامة فاخرة - طباعة رقمية فائقة الجودة", price: "120 ريال", image: "https://placehold.co/400x500/1a1a1a/ff6600?text=T-Shirt" },
+            { id: 2, name: "هودي رمادي", desc: "دفء وأناقة - مقاسات متنوعة", price: "220 ريال", image: "https://placehold.co/400x500/555/ff6600?text=Hoodie" },
+            { id: 3, name: "كاب", desc: "تصاميم حصرية - إضفاء لمسة عصرية", price: "80 ريال", image: "https://placehold.co/400x500/222/ff6600?text=Cap" }
+        ];
+        
+        let adminCredentials = { username: "admin", password: "track123" };
+        let products = [];
+        let adminLoggedIn = false;
+        let currentEditId = null;
+        
+        function loadCredentials() { const saved = localStorage.getItem('track_print_credentials'); if (saved) adminCredentials = JSON.parse(saved); }
+        function saveCredentials() { localStorage.setItem('track_print_credentials', JSON.stringify(adminCredentials)); }
+        function loadProducts() { const saved = localStorage.getItem('track_print_products'); products = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultProducts)); }
+        function saveProducts() { localStorage.setItem('track_print_products', JSON.stringify(products)); }
+        
+        function imageToBase64(file) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); }); }
+        
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `<img src="${product.image}" onerror="this.src='https://placehold.co/400x500/333/white?text=Product'"><h3>${product.name}</h3><p>${product.desc}</p><div class="price">${product.price}</div><a href="#contact" class="btn-primary" style="display:inline-block; margin-top:15px; padding:8px 25px; font-size:0.9rem">اطلب الآن</a>${adminLoggedIn ? `<div class="admin-controls" style="margin-top:15px"><button class="edit-btn" onclick="openEditModal(${product.id})" style="background:#ffaa00; padding:5px 15px; border-radius:20px; margin:0 5px">✏️ تعديل</button><button class="delete-btn" onclick="deleteProduct(${product.id})" style="background:#ff3300; padding:5px 15px; border-radius:20px">🗑️ حذف</button></div>` : ''}`;
+                grid.appendChild(card);
+            });
+            if (adminLoggedIn) {
+                const addCard = document.createElement('div');
+                addCard.className = 'product-card';
+                addCard.style.border = '2px dashed #ff6600';
+                addCard.style.display = 'flex';
+                addCard.style.flexDirection = 'column';
+                addCard.style.justifyContent = 'center';
+                addCard.style.alignItems = 'center';
+                addCard.innerHTML = `<i class="fas fa-plus-circle" style="font-size: 4rem; color:#ff6600"></i><h3>إضافة منتج جديد</h3><button class="btn-primary" onclick="openAddModal()" style="margin-top:20px">➕ إضافة</button>`;
+                grid.appendChild(addCard);
+            }
+        }
+        
+        window.openEditModal = function(id) { if (!adminLoggedIn) return; const product = products.find(p => p.id === id); if (product) { currentEditId = id; document.getElementById('editName').value = product.name; document.getElementById('editDesc').value = product.desc; document.getElementById('editPrice').value = product.price; document.getElementById('editImagePreview').src = product.image; document.getElementById('editImagePreview').style.display = 'block'; document.getElementById('editModal').style.display = 'flex'; } };
+        window.saveProductEdit = async function() { const product = products.find(p => p.id === currentEditId); if (product) { product.name = document.getElementById('editName').value; product.desc = document.getElementById('editDesc').value; product.price = document.getElementById('editPrice').value; const file = document.getElementById('editImageFile').files[0]; if (file) product.image = await imageToBase64(file); saveProducts(); renderProducts(); closeEditModal(); showNotification('✅ تم الحفظ'); } };
+        window.deleteProduct = function(id) { if (confirm('⚠️ تأكيد الحذف؟')) { products = products.filter(p => p.id !== id); saveProducts(); renderProducts(); showNotification('🗑️ تم الحذف'); } };
+        window.openAddModal = function() { document.getElementById('addName').value = ''; document.getElementById('addDesc').value = ''; document.getElementById('addPrice').value = ''; document.getElementById('addImageFile').value = ''; document.getElementById('addImagePreview').style.display = 'none'; document.getElementById('addModal').style.display = 'flex'; };
+        window.addNewProduct = async function() { let imageUrl = "https://placehold.co/400x500/333/ff6600?text=New"; const file = document.getElementById('addImageFile').files[0]; if (file) imageUrl = await imageToBase64(file); const newProduct = { id: products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 4, name: document.getElementById('addName').value, desc: document.getElementById('addDesc').value || "منتج مخصص", price: document.getElementById('addPrice').value, image: imageUrl }; if (newProduct.name && newProduct.price) { products.push(newProduct); saveProducts(); renderProducts(); closeAddModal(); showNotification('✅ تم الإضافة'); } else alert('⚠️ أدخل الاسم والسعر'); };
+        window.closeEditModal = function() { document.getElementById('editModal').style.display = 'none'; };
+        window.closeAddModal = function() { document.getElementById('addModal').style.display = 'none'; };
+        window.closeCredModal = function() { document.getElementById('credModal').style.display = 'none'; };
+        window.changeCredentials = function() { const u = document.getElementById('newUsername').value, p = document.getElementById('newPassword').value, c = document.getElementById('confirmPassword').value; if (!u || !p) return alert('⚠️ أدخل البيانات'); if (p !== c) return alert('⚠️ كلمة السر غير متطابقة'); adminCredentials.username = u; adminCredentials.password = p; saveCredentials(); document.getElementById('credModal').style.display = 'none'; showNotification('✅ تم تغيير بيانات الدخول'); };
+        window.checkAdminLogin = function() { const u = document.getElementById('adminUser').value, p = document.getElementById('adminPass').value; if (u === adminCredentials.username && p === adminCredentials.password) { adminLoggedIn = true; document.getElementById('loginModal').style.display = 'none'; document.getElementById('adminLoginBtn').innerHTML = '👑 مرحباً admin'; document.getElementById('adminLoginBtn').classList.add('logged'); renderProducts(); showNotification('✅ تم الدخول'); } else alert('❌ بيانات غير صحيحة'); };
+        
+        function logout() { adminLoggedIn = false; document.getElementById('adminLoginBtn').innerHTML = '👑 دخول الأدمن'; document.getElementById('adminLoginBtn').classList.remove('logged'); renderProducts(); showNotification('👋 تم الخروج'); }
+        function showNotification(msg) { const n = document.createElement('div'); n.style.cssText = 'position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:#ff6600; color:white; padding:12px 24px; border-radius:50px; z-index:10000; font-weight:bold; animation:fadeOut 2s ease forwards'; n.innerText = msg; document.body.appendChild(n); setTimeout(() => n.remove(), 2000); }
+        
+        document.getElementById('adminLoginBtn').addEventListener('click', () => { if (adminLoggedIn) logout(); else document.getElementById('loginModal').style.display = 'flex'; });
+        document.getElementById('contactForm').addEventListener('submit', (e) => { e.preventDefault(); showNotification('✅ تم استلام طلبك!'); e.target.reset(); });
+        
+        let isArabic = true;
+        document.getElementById('langToggle').addEventListener('click', () => { isArabic = !isArabic; document.body.dir = isArabic ? 'rtl' : 'ltr'; document.getElementById('langToggle').innerHTML = isArabic ? '🇸🇦 EN' : '🇬🇧 عربي'; if (!isArabic) { document.getElementById('heroTitle').innerHTML = 'Print <span>Your Idea</span>'; document.getElementById('heroDesc').innerText = 'We print your dreams since 2020'; } else { document.getElementById('heroTitle').innerHTML = 'اطبع <span>فكرتك</span>'; document.getElementById('heroDesc').innerText = 'نطبع أحلامك منذ 2020 بجودة احترافية'; } });
+        
+        loadCredentials(); loadProducts(); renderProducts();
+        
+        document.getElementById('editImageFile').addEventListener('change', (e) => { if(e.target.files[0]) { const reader = new FileReader(); reader.onload = (ev) => { document.getElementById('editImagePreview').src = ev.target.result; document.getElementById('editImagePreview').style.display = 'block'; }; reader.readAsDataURL(e.target.files[0]); } });
+        document.getElementById('addImageFile').addEventListener('change', (e) => { if(e.target.files[0]) { const reader = new FileReader(); reader.onload = (ev) => { document.getElementById('addImagePreview').src = ev.target.result; document.getElementById('addImagePreview').style.display = 'block'; }; reader.readAsDataURL(e.target.files[0]); } });
+        
+        window.onclick = function(event) { if (event.target === document.getElementById('editModal')) closeEditModal(); if (event.target === document.getElementById('addModal')) closeAddModal(); if (event.target === document.getElementById('loginModal')) document.getElementById('loginModal').style.display = 'none'; if (event.target === document.getElementById('credModal')) closeCredModal(); };
+    </script>
+</body>
+</html>
